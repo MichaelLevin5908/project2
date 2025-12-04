@@ -77,13 +77,13 @@ ssize_t input_sec(uint8_t* buf, size_t max_length) {
         return client_hello_len;
     }
     case SERVER_SERVER_HELLO_SEND: {
-        // Save our certificate's private key for signing
-        EVP_PKEY* cert_priv_key = get_private_key();
-
-        // Generate ephemeral key pair for DH
+        // Generate ephemeral key pair for DH FIRST
         generate_private_key();
         priv_key = get_private_key();
         derive_public_key();
+
+        // Now reload the certificate's private key for signing
+        load_private_key("server_key.bin");
 
         // Create Server Hello
         tlv* sh = create_tlv(SERVER_HELLO);
@@ -117,8 +117,7 @@ ssize_t input_sec(uint8_t* buf, size_t max_length) {
         sign_len += cert_buf_len;
         sign_len += serialize_tlv(sign_data + sign_len, pk);
 
-        // Sign with certificate private key
-        set_private_key(cert_priv_key);
+        // Sign with certificate private key (already loaded via load_private_key)
         uint8_t signature[255];
         size_t sig_size = sign(signature, sign_data, sign_len);
 

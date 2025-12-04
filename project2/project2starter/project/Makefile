@@ -1,6 +1,9 @@
 CC=gcc
-CPPFLAGS=-Wall -Wextra
-LDFLAGS=
+OPENSSL_PREFIX := /opt/homebrew/opt/openssl
+# CPPFLAGS=-Wall -Wextra
+# LDFLAGS=
+CPPFLAGS=-Wall -Wextra -I$(OPENSSL_PREFIX)/include
+LDFLAGS=-L$(OPENSSL_PREFIX)/lib
 LDLIBS=-lcrypto
 
 DEPS=io.o libsecurity.o security.o
